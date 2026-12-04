@@ -188,3 +188,15 @@ reale.
   è nel repository: i file `.env` sono esclusi dal `.gitignore`.
 - **Costo se sbagliata:** basso da correggere (si rende privato in qualsiasi
   momento), ma ciò che è stato pubblico può essere già stato copiato.
+
+## 2026-12-04 — D14: nessuna informativa privacy nell'app
+
+- **Decisione:** l'app non mostra un'informativa privacy (deroga alla regola
+  GDPR di CLAUDE.md).
+- **Perché:** scelta dell'utente: l'app è una prova per uso privato, protetta dal
+  login di Vercel (D6), e non è aperta a terzi.
+- **Cosa resta vero:** i file audio passano da Vercel (Francoforte) a OpenRouter
+  (USA) e a Mistral (UE); l'app non salva né l'audio né il testo; i log di Vercel
+  contengono solo dati tecnici (formato, dimensione, durata, costo, esito).
+- **Costo se sbagliata:** se l'app viene usata da altre persone o con audio di
+  clienti, serve un'informativa prima di aprirla: circa mezza giornata di lavoro.
