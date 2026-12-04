@@ -137,10 +137,43 @@ reale.
   spesa: per l'audio OpenRouter richiede almeno 0,50 $ di credito.
 - **Costo se sbagliata:** basso; il formato della richiesta è confermato.
 
+## 2026-12-04 — D11: la trascrizione parte con il pulsante "Trascrivi"
+
+- **Decisione:** dopo la scelta del file l'utente vede nome, dimensione e un
+  lettore per ascoltarlo; la trascrizione parte solo premendo "Trascrivi".
+- **Perché:** evita di pagare trascrizioni di file scelti per errore.
+- **Costo se sbagliata:** un tocco in più per l'utente.
+
+## 2026-12-04 — D12: testo in sola lettura
+
+- **Decisione:** il testo trascritto non è modificabile nell'app; si copia o si
+  scarica in .txt.
+- **Perché:** scelta dell'utente; interfaccia più semplice.
+- **Costo se sbagliata:** le correzioni vanno fatte in un altro programma.
+
+## 2026-12-04 — D13: avviso prima di perdere il lavoro
+
+- **Decisione:** il browser chiede conferma prima di chiudere o ricaricare la
+  pagina mentre la trascrizione è in corso o se il testo non è ancora stato
+  copiato o scaricato; "Nuova trascrizione" chiede conferma nello stesso caso.
+- **Perché:** l'app non conserva nulla (D1): perdere il testo significa
+  ripagare la trascrizione.
+- **Limite noto:** Safari su iPhone ignora l'avviso di uscita del browser; lì
+  resta solo il messaggio a schermo "Il testo non viene salvato".
+- **Costo se sbagliata:** un avviso in più.
+
+## 2026-12-04 — Stile grafico da fiscolab.studio
+
+- **Decisione:** colori, carattere (Titillium Web), angoli e logo ripresi dal
+  sito fiscolab.studio; solo tema chiaro, come il sito. Il carattere è incluso
+  nell'app (pacchetto `@fontsource/titillium-web`), quindi i visitatori non
+  fanno richieste a Google.
+- **Costo se sbagliata:** basso; i colori sono variabili in `globals.css`.
+
 ## 2026-12-04 — Struttura tecnica
 
 - **Decisione:** Next.js 16 (App Router, TypeScript), CSS semplice senza librerie
-  di stile, caratteri di sistema (nessun font scaricato da Google), configurazione
+  di stile, nessun font scaricato da Google (vedi stile grafico), configurazione
   di Next.js lasciata ai valori predefiniti (niente opzioni sperimentali).
 - **Perché:** meno dipendenze e nessuna richiesta a servizi esterni per i font.
 - **Costo se sbagliata:** basso.

@@ -2,7 +2,8 @@
 
 // Vercel accepts request bodies up to 4.5 MB: 4 MiB leaves room for the
 // multipart envelope (see docs/decisions.md, D2).
-export const MAX_AUDIO_FILE_BYTES = 4 * 1024 * 1024;
+export const MAX_AUDIO_FILE_MEGABYTES = 4;
+export const MAX_AUDIO_FILE_BYTES = MAX_AUDIO_FILE_MEGABYTES * 1024 * 1024;
 
 // Rough duration that fits in the limit, for user messages (mp3 at 128 kbit/s).
 const TYPICAL_BYTES_PER_SECOND = 128_000 / 8;

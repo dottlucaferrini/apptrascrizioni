@@ -1,14 +1,19 @@
+/* Brand palette from fiscolab.studio */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
-  color-scheme: light dark;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --color-primary: #2c7396;
+  --color-primary-600: #256383;
+  --color-primary-700: #1d4f69;
+  --color-primary-subtle: #7c97b3;
+  --color-danger: #b33640;
+  --color-danger-dark: #84282f;
+  --color-sand: #eeebe5;
+  --color-border: #d7d3c8;
+  --color-ink: #3f3f4b;
+  --color-ink-soft: #51606a;
+  --color-surface: #ffffff;
+  --radius: 6px;
+  --radius-lg: 12px;
+  color-scheme: light;
 }
 
 * {
@@ -19,15 +24,36 @@
 
 body {
   min-height: 100dvh;
-  color: var(--foreground);
-  background: var(--background);
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color: var(--color-ink);
+  background: var(--color-surface);
+  font-family: "Titillium Web", system-ui, -apple-system, "Segoe UI", sans-serif;
   font-size: 1.0625rem;
   line-height: 1.5;
 }
 
 .page {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  min-height: 100dvh;
   max-width: 40rem;
   margin: 0 auto;
-  padding: 1.5rem 1rem;
+  padding: 1rem 1rem 0;
+}
+
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.header h1 {
+  font-size: 1.5rem;
+  font-weight: 600;
+}
+
+@media (min-width: 640px) {
+  .page {
+    padding: 2rem 1.5rem;
+  }
 }
