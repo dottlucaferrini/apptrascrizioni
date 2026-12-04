@@ -62,7 +62,6 @@ export async function POST(request: Request): Promise<Response> {
       durationMs: Date.now() - startedAt,
       audioSeconds: result.audioSeconds,
       costUsd: result.costUsd,
-      servedBy: result.servedBy,
     });
     return Response.json({ text: result.text });
   } catch (error) {

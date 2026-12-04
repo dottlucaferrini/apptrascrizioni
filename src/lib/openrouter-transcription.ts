@@ -7,8 +7,6 @@ export type TranscriptionResult = {
   text: string;
   audioSeconds?: number;
   costUsd?: number;
-  // Provider that actually served the request, to confirm EU routing in the logs.
-  servedBy?: string;
 };
 
 export class TranscriptionError extends Error {
@@ -26,7 +24,6 @@ const MAX_DETAIL_LENGTH = 300;
 
 type ServiceResponse = {
   text?: unknown;
-  provider?: unknown;
   usage?: { seconds?: unknown; cost?: unknown };
   error?: { message?: unknown; code?: unknown };
 };
@@ -122,6 +119,5 @@ export async function transcribeAudio(
   const costUsd = optionalNumber(body.usage?.cost);
   if (audioSeconds !== undefined) result.audioSeconds = audioSeconds;
   if (costUsd !== undefined) result.costUsd = costUsd;
-  if (typeof body.provider === "string") result.servedBy = body.provider.slice(0, 100);
   return result;
 }

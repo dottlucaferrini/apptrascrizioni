@@ -31,7 +31,6 @@ describe("transcribeAudio", () => {
     const fetchMock = vi.fn().mockResolvedValue(
       jsonResponse({
         text: "  Buongiorno a tutti.  ",
-        provider: "Mistral",
         usage: { seconds: 9.2, cost: 0.000508 },
       }),
     );
@@ -42,7 +41,6 @@ describe("transcribeAudio", () => {
       text: "Buongiorno a tutti.",
       audioSeconds: 9.2,
       costUsd: 0.000508,
-      servedBy: "Mistral",
     });
     expect(fetchMock).toHaveBeenCalledTimes(1);
     const [url, init] = fetchMock.mock.calls[0];

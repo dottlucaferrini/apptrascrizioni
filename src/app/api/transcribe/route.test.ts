@@ -36,7 +36,7 @@ describe("POST /api/transcribe", () => {
   });
 
   it("returns the transcription and logs a success line without the text", async () => {
-    transcribeMock.mockResolvedValue({ text: "Testo segreto", audioSeconds: 12, costUsd: 0.001, servedBy: "Mistral" });
+    transcribeMock.mockResolvedValue({ text: "Testo segreto", audioSeconds: 12, costUsd: 0.001 });
 
     const response = await POST(uploadRequest(audioFile()));
 
@@ -54,7 +54,6 @@ describe("POST /api/transcribe", () => {
       fileBytes: 1000,
       audioSeconds: 12,
       costUsd: 0.001,
-      servedBy: "Mistral",
     });
     expect(typeof entry.timestamp).toBe("string");
     expect(typeof entry.durationMs).toBe("number");

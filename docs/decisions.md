@@ -59,9 +59,9 @@ reale.
 
 - **Decisione:** nessun pannello amministratore nell'app. Ogni chiamata scrive
   una riga JSON nei log di Vercel (data e ora, modello, formato, dimensione,
-  durata, secondi di audio, costo, fornitore che ha risposto, esito o codice
-  d'errore), mai il nome del file né il testo; i consumi complessivi si leggono
-  nel pannello di OpenRouter.
+  durata, secondi di audio, costo, esito o codice d'errore), mai il nome del
+  file né il testo; i consumi complessivi e il fornitore che ha servito ogni
+  chiamata si leggono nella pagina Activity del pannello di OpenRouter.
 - **Perché:** un pannello nell'app richiede di salvare dati, escluso da D1.
 - **Deroga a CLAUDE.md:** "Pannello di controllo" riservato agli amministratori.
 - **Costo se sbagliata:** i log di Vercel si conservano per poco tempo (dipende dal
@@ -103,9 +103,11 @@ reale.
 ## 2026-12-04 — D8: modello Mistral Voxtral Mini Transcribe
 
 - **Decisione:** modello `mistralai/voxtral-mini-transcribe`.
-- **Perché:** fornitore europeo, buono sulle lingue europee; costo stimato circa
-  0,003–0,004 $/minuto, cioè 14–16 $ ogni 1.000 trascrizioni da 4 minuti.
-  Alternative scartate: GPT-4o Mini Transcribe (~12 $/1.000, USA), Grok STT
+- **Perché:** fornitore europeo, buono sulle lingue europee. Costo verificato il
+  2026-12-04 sul listino OpenRouter e con una chiamata reale: 0,00005 $/secondo
+  (0,003 $/minuto), cioè circa 12 $ ogni 1.000 trascrizioni da 4 minuti.
+  Alternative scartate: GPT-4o Mini Transcribe (~12 $/1.000, stesso costo ma
+  elaborazione negli USA), Grok STT
   (~7 $/1.000, USA), Whisper (~24 $/1.000).
 - **Costo se sbagliata:** basso; il modello si cambia con `TRANSCRIPTION_MODEL`.
 
@@ -115,25 +117,25 @@ reale.
   Mistral (`provider.only = ["mistral"]`, senza ripieghi su altri fornitori).
 - **Perché:** l'indirizzo garantito UE (`eu.openrouter.ai`) richiede il piano
   Business di OpenRouter, a pagamento.
-- **Da verificare:** la documentazione di OpenRouter è contraddittoria
-  sull'applicazione delle preferenze di fornitore alla trascrizione. Ogni
-  riga di log registra il fornitore che ha risposto (`servedBy`): alle prime
-  chiamate reali va controllato che sia Mistral.
+- **Verificato (2026-12-04):** la documentazione ufficiale dell'endpoint di
+  trascrizione accetta `provider.only` e `allow_fallbacks`. La risposta non
+  indica quale fornitore ha servito la richiesta: per controllarlo si usa la
+  pagina Activity del pannello OpenRouter. Il catalogo elenca per questo modello
+  solo endpoint Mistral (tra cui `mistral/eu`, disponibile solo con l'indirizzo
+  UE del piano Business).
 - **Costo se sbagliata:** l'audio potrebbe essere elaborato fuori dall'UE.
 
-## 2026-12-04 — D10: prova reale dopo la pubblicazione su Vercel
+## 2026-12-04 — D10: prova reale dalla sessione di sviluppo
 
-- **Decisione:** la chiamata vera a OpenRouter si prova dopo la pubblicazione,
-  con la chiave inserita nelle impostazioni di Vercel. Prima si usano test
-  automatici con il servizio simulato.
-- **Perché:** la chiave resta solo su Vercel. Inoltre la rete di questa sessione
-  di sviluppo non raggiunge OpenRouter.
-- **Rischio noto:** il formato della richiesta (audio in base64 nel campo
-  `input_audio`) è ricavato dalla documentazione pubblica, non provato. Se ogni
-  chiamata fallisce con l'errore "non è riuscito a elaborare questo audio", la
-  causa probabile è il formato: il dettaglio è nei log di Vercel. La correzione
-  riguarda solo `src/lib/openrouter-transcription.ts`.
-- **Costo se sbagliata:** il problema emerge più tardi, alla prima prova reale.
+- **Decisione (aggiornata):** la chiamata vera a OpenRouter è stata provata
+  dalla sessione di sviluppo, con la chiave dell'utente inserita tramite il
+  modulo sicuro dell'ambiente (mai nel codice né in chat). Su Vercel la chiave
+  è nella variabile `OPENROUTER_API_KEY` (tipo Sensitive, produzione).
+- **Esito (2026-12-04):** frase italiana di 5 s trascritta correttamente in mp3,
+  wav, m4a, webm e ogg; costo 0,00025 $ a chiamata; tempo circa 1 s. Senza
+  credito OpenRouter risponde 402 e l'app mostra il messaggio sul limite di
+  spesa: per l'audio OpenRouter richiede almeno 0,50 $ di credito.
+- **Costo se sbagliata:** basso; il formato della richiesta è confermato.
 
 ## 2026-12-04 — Struttura tecnica
 
