@@ -19,7 +19,7 @@ export const TRANSCRIPTION_ERRORS = {
   },
   file_too_large: {
     status: 413,
-    message: `Il file supera ${MAX_AUDIO_FILE_MEGABYTES} MB (circa ${APPROX_MAX_AUDIO_MINUTES} minuti di audio). Usa un file più piccolo.`,
+    message: `Il file supera ${MAX_AUDIO_FILE_MEGABYTES} MB (circa ${APPROX_MAX_AUDIO_MINUTES} minuti di audio in mp3). Usa un file più piccolo.`,
   },
   service_rejected_audio: {
     status: 422,
@@ -42,6 +42,16 @@ export const TRANSCRIPTION_ERRORS = {
   service_quota_exceeded: {
     status: 503,
     message: "È stato raggiunto il limite di spesa del servizio. Avvisa l'amministratore.",
+  },
+  // Request sent from another site (Sec-Fetch-Site): never from the app's own page.
+  forbidden_request: {
+    status: 403,
+    message: "Richiesta non consentita.",
+  },
+  // The user left the page during the transcription: nobody reads this response.
+  request_cancelled: {
+    status: 499,
+    message: "Richiesta annullata.",
   },
   // Shown by the page when the request cannot reach the server; never returned by the API.
   connection_failed: {

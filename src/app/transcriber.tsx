@@ -17,7 +17,7 @@ const NBSP = " ";
 
 const TEXTS = {
   intro: "Carica un file audio e ottieni il testo.",
-  limits: `Formati: ${ALLOWED_AUDIO_FORMATS.join(", ")}. Massimo ${MAX_AUDIO_FILE_MEGABYTES}${NBSP}MB (circa ${APPROX_MAX_AUDIO_MINUTES}${NBSP}minuti).`,
+  limits: `Formati: ${ALLOWED_AUDIO_FORMATS.join(", ")}. Massimo ${MAX_AUDIO_FILE_MEGABYTES}${NBSP}MB (circa ${APPROX_MAX_AUDIO_MINUTES}${NBSP}minuti in mp3).`,
   chooseFile: "Scegli file audio",
   changeFile: "Cambia file",
   transcribe: "Trascrivi",

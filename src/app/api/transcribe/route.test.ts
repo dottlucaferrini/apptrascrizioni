@@ -42,7 +42,7 @@ describe("POST /api/transcribe", () => {
 
     expect(response.status).toBe(200);
     expect(await response.json()).toEqual({ text: "Testo segreto" });
-    expect(transcribeMock).toHaveBeenCalledWith(expect.any(ArrayBuffer), "mp3");
+    expect(transcribeMock).toHaveBeenCalledWith(expect.any(ArrayBuffer), "mp3", { signal: expect.any(AbortSignal) });
     expect(logSpy).toHaveBeenCalledTimes(1);
     const logLine = String(logSpy.mock.calls[0][0]);
     const entry = JSON.parse(logLine);
@@ -59,6 +59,26 @@ describe("POST /api/transcribe", () => {
     expect(typeof entry.durationMs).toBe("number");
     expect(logLine).not.toContain("Testo segreto");
     expect(logLine).not.toContain("voice.mp3");
+  });
+
+  it.each(["cross-site", "same-site", "none"])("refuses a request sent from another site (Sec-Fetch-Site: %s)", async (site) => {
+    const response = await POST(uploadRequest(audioFile(), { "sec-fetch-site": site }));
+    expect(response.status).toBe(403);
+    expect(await response.json()).toEqual({ error: TRANSCRIPTION_ERRORS.forbidden_request.message });
+    expect(transcribeMock).not.toHaveBeenCalled();
+    expect(JSON.parse(String(errorSpy.mock.calls[0][0]))).toMatchObject({ errorCode: "forbidden_request" });
+  });
+
+  it("accepts a request sent from the app's own page (Sec-Fetch-Site: same-origin)", async () => {
+    transcribeMock.mockResolvedValue({ text: "ok" });
+    const response = await POST(uploadRequest(audioFile(), { "sec-fetch-site": "same-origin" }));
+    expect(response.status).toBe(200);
+  });
+
+  it("logs a cancelled request when the user leaves during the transcription", async () => {
+    transcribeMock.mockRejectedValue(new TranscriptionError("request_cancelled", undefined, "client disconnected"));
+    await POST(uploadRequest(audioFile()));
+    expect(JSON.parse(String(errorSpy.mock.calls[0][0]))).toMatchObject({ errorCode: "request_cancelled" });
   });
 
   it("rejects a request without a file", async () => {

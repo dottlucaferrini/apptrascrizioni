@@ -38,6 +38,11 @@ export async function POST(request: Request): Promise<Response> {
     return errorResponse(code);
   };
 
+  // Browsers mark requests sent by other sites: only the app's own page may start a
+  // paid transcription. Clients that send no such header (scripts) pass this check.
+  const fetchSite = request.headers.get("sec-fetch-site");
+  if (fetchSite !== null && fetchSite !== "same-origin") return fail("forbidden_request", { fetchSite });
+
   // Early rejection when the size is declared. Without a valid Content-Length the
   // body is read in full: on Vercel the platform itself caps it at 4.5 MB.
   const declaredBytes = Number(request.headers.get("content-length"));
@@ -56,7 +61,7 @@ export async function POST(request: Request): Promise<Response> {
 
   const fileFields = { format: validation.format, fileBytes: file.size };
   try {
-    const result = await transcribeAudio(await file.arrayBuffer(), validation.format);
+    const result = await transcribeAudio(await file.arrayBuffer(), validation.format, { signal: request.signal });
     logTranscription("success", {
       ...fileFields,
       durationMs: Date.now() - startedAt,

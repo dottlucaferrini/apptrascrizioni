@@ -200,3 +200,38 @@ reale.
   contengono solo dati tecnici (formato, dimensione, durata, costo, esito).
 - **Costo se sbagliata:** se l'app viene usata da altre persone o con audio di
   clienti, serve un'informativa prima di aprirla: circa mezza giornata di lavoro.
+
+## 2026-12-04 — D15: nessun limite sulla durata dell'audio
+
+- **Decisione:** il limite resta sulla sola dimensione (4 MB). Non si legge la
+  durata del file.
+- **Perché:** scelta dell'utente: l'app è per uso privato dietro il login di
+  Vercel, e poter trascrivere registrazioni lunghe è utile. La perdita massima è
+  limitata dal tetto di credito sulla chiave OpenRouter (D3), che l'utente tiene
+  basso (es. 5 $).
+- **Rischio:** il servizio fa pagare i secondi di audio. Un file molto compresso
+  (ogg/webm a bassa qualità) può contenere 70–90 minuti in 4 MB e costare circa
+  0,25 $ invece di circa 0,012 $. I testi dell'app ora dicono "circa 4 minuti
+  in mp3".
+- **Costo se sbagliata:** basso; un limite sulla durata si aggiunge in seguito
+  leggendo la durata del file sul server.
+
+## 2026-12-04 — Correzioni dalla revisione di sicurezza
+
+- **Decisione:**
+  - nei log degli errori del servizio solo codice e messaggio d'errore, mai la
+    risposta grezza (poteva contenere un pezzo dell'audio);
+  - la chiave e l'audio si mandano solo a `openrouter.ai` o `eu.openrouter.ai`
+    in https, senza seguire reindirizzamenti, qualunque sia il valore di
+    `TRANSCRIPTION_API_URL`;
+  - intestazioni di protezione su tutte le pagine (l'app non può essere inserita
+    in un altro sito, niente "Next.js" dichiarato); la policy non limita gli
+    script perché Next.js usa script inline;
+  - le trascrizioni partite da altri siti vengono rifiutate (intestazione
+    `Sec-Fetch-Site` del browser);
+  - se l'utente chiude la pagina durante la trascrizione, la chiamata al servizio
+    viene interrotta e il log registra `request_cancelled`.
+- **Perché:** rilievi del revisore di sicurezza prima della pubblicazione.
+- **Limite noto:** non è verificato se OpenRouter addebita comunque una chiamata
+  interrotta quando l'audio è già stato inviato.
+- **Costo se sbagliata:** basso; sono controlli piccoli e coperti da test.
