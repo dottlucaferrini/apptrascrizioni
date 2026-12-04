@@ -105,3 +105,14 @@ reale.
   di Next.js lasciata ai valori predefiniti (niente opzioni sperimentali).
 - **Perché:** meno dipendenze e nessuna richiesta a servizi esterni per i font.
 - **Costo se sbagliata:** basso.
+
+## 2026-12-04 — D7: repository GitHub pubblico
+
+- **Decisione:** il codice è su GitHub in un repository **pubblico**
+  (`dottlucaferrini/apptrascrizioni`).
+- **Perché:** scelta dell'utente.
+- **Rischio:** chiunque può leggere il codice, le istruzioni di progetto e questo
+  registro, comprese le protezioni mancanti (D3, D5). Nessuna chiave o password
+  è nel repository: i file `.env` sono esclusi dal `.gitignore`.
+- **Costo se sbagliata:** basso da correggere (si rende privato in qualsiasi
+  momento), ma ciò che è stato pubblico può essere già stato copiato.
