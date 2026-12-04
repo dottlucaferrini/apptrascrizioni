@@ -44,21 +44,24 @@ reale.
 - **Costo se sbagliata:** medio; per file più lunghi servirà uno spazio
   temporaneo (es. Vercel Blob a Francoforte, `fra1`) o la suddivisione dell'audio.
 
-## 2026-12-04 — D3: nessun limite per utente, solo tetto di spesa su nexos.ai
+## 2026-12-04 — D3: nessun limite per utente, solo tetto di spesa sulla chiave API
 
-- **Decisione:** il controllo dei costi è affidato a un tetto di spesa mensile
-  sulla chiave nexos.ai, da impostare nel pannello di nexos.ai.
+- **Decisione:** il controllo dei costi è affidato al limite di credito della
+  chiave OpenRouter, da impostare nel pannello di OpenRouter (chiave dedicata
+  all'app, limite basso).
 - **Perché:** contare le richieste per utente richiede di salvare dati, escluso
   da D1; senza login (D5) non esiste comunque un "utente".
 - **Deroga a CLAUDE.md:** "Limita il numero di richieste ai modelli IA per utente".
 - **Costo se sbagliata:** chi accede può esaurire il budget mensile e bloccare
   l'app fino al mese successivo (il tetto evita costi oltre il limite).
 
-## 2026-12-04 — D4: registro tramite log di Vercel e pannello consumi di nexos.ai
+## 2026-12-04 — D4: registro tramite log di Vercel e pannello consumi di OpenRouter
 
 - **Decisione:** nessun pannello amministratore nell'app. Ogni chiamata scrive
-  una riga nei log di Vercel (data e ora, operazione, modello, durata, esito);
-  i consumi complessivi si leggono nel pannello di nexos.ai.
+  una riga JSON nei log di Vercel (data e ora, modello, formato, dimensione,
+  durata, secondi di audio, costo, fornitore che ha risposto, esito o codice
+  d'errore), mai il nome del file né il testo; i consumi complessivi si leggono
+  nel pannello di OpenRouter.
 - **Perché:** un pannello nell'app richiede di salvare dati, escluso da D1.
 - **Deroga a CLAUDE.md:** "Pannello di controllo" riservato agli amministratori.
 - **Costo se sbagliata:** i log di Vercel si conservano per poco tempo (dipende dal
@@ -85,18 +88,52 @@ reale.
 - **Costo se sbagliata:** se la protezione non copre l'indirizzo usato, l'app
   è aperta a tutti (vedi rischio in D5).
 
-## 2026-12-04 — Servizio di trascrizione: Whisper tramite nexos.ai (da verificare)
+## 2026-12-04 — Gateway: OpenRouter al posto di nexos.ai
 
-- **Decisione:** trascrizione con il modello Whisper attraverso il gateway
-  nexos.ai, con il nome del modello in un unico punto di configurazione.
-- **Perché:** nexos.ai è il gateway previsto dal progetto; Whisper è citato nella
-  sua documentazione audio.
-- **Da verificare prima dell'uso:** prezzo per minuto su nexos.ai e regione in cui
-  l'audio viene elaborato. Riferimento: Whisper ~0,006 $/minuto, cioè circa 60 $
-  per 1.000 trascrizioni da 10 minuti (con file da 4 MB, circa 25 $ per 1.000).
-- **Alternativa:** Mistral Voxtral (azienda francese, ~0,003–0,004 $/minuto) se
-  nexos.ai non garantisce l'elaborazione in UE.
-- **Costo se sbagliata:** basso; il modello si cambia dalla configurazione.
+- **Decisione:** le chiamate al modello passano da OpenRouter
+  (`https://openrouter.ai/api/v1/audio/transcriptions`), chiave in
+  `OPENROUTER_API_KEY`.
+- **Perché:** scelta dell'utente.
+- **Deroga a CLAUDE.md:** "Chiamate ai modelli IA tramite il gateway nexos.ai".
+- **Nota privacy:** OpenRouter è un servizio statunitense: l'audio transita
+  comunque dai suoi sistemi, anche se l'elaborazione è affidata a Mistral (D9).
+- **Costo se sbagliata:** basso; indirizzo e modello stanno in
+  `src/config/transcription.ts`.
+
+## 2026-12-04 — D8: modello Mistral Voxtral Mini Transcribe
+
+- **Decisione:** modello `mistralai/voxtral-mini-transcribe`.
+- **Perché:** fornitore europeo, buono sulle lingue europee; costo stimato circa
+  0,003–0,004 $/minuto, cioè 14–16 $ ogni 1.000 trascrizioni da 4 minuti.
+  Alternative scartate: GPT-4o Mini Transcribe (~12 $/1.000, USA), Grok STT
+  (~7 $/1.000, USA), Whisper (~24 $/1.000).
+- **Costo se sbagliata:** basso; il modello si cambia con `TRANSCRIPTION_MODEL`.
+
+## 2026-12-04 — D9: elaborazione in UE tramite il solo fornitore Mistral
+
+- **Decisione:** indirizzo standard di OpenRouter, chiedendo di usare solo
+  Mistral (`provider.only = ["mistral"]`, senza ripieghi su altri fornitori).
+- **Perché:** l'indirizzo garantito UE (`eu.openrouter.ai`) richiede il piano
+  Business di OpenRouter, a pagamento.
+- **Da verificare:** la documentazione di OpenRouter è contraddittoria
+  sull'applicazione delle preferenze di fornitore alla trascrizione. Ogni
+  riga di log registra il fornitore che ha risposto (`servedBy`): alle prime
+  chiamate reali va controllato che sia Mistral.
+- **Costo se sbagliata:** l'audio potrebbe essere elaborato fuori dall'UE.
+
+## 2026-12-04 — D10: prova reale dopo la pubblicazione su Vercel
+
+- **Decisione:** la chiamata vera a OpenRouter si prova dopo la pubblicazione,
+  con la chiave inserita nelle impostazioni di Vercel. Prima si usano test
+  automatici con il servizio simulato.
+- **Perché:** la chiave resta solo su Vercel. Inoltre la rete di questa sessione
+  di sviluppo non raggiunge OpenRouter.
+- **Rischio noto:** il formato della richiesta (audio in base64 nel campo
+  `input_audio`) è ricavato dalla documentazione pubblica, non provato. Se ogni
+  chiamata fallisce con l'errore "non è riuscito a elaborare questo audio", la
+  causa probabile è il formato: il dettaglio è nei log di Vercel. La correzione
+  riguarda solo `src/lib/openrouter-transcription.ts`.
+- **Costo se sbagliata:** il problema emerge più tardi, alla prima prova reale.
 
 ## 2026-12-04 — Struttura tecnica
 
